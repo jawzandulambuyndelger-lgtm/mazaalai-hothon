@@ -1,0 +1,12 @@
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { dedup, prune, weld, meshopt } from '@gltf-transform/functions';
+import { MeshoptEncoder } from 'meshoptimizer';
+import fs from 'node:fs/promises';
+await MeshoptEncoder.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
+const doc = await io.read('public/models/mazaalai-complex-source.glb');
+await doc.transform(dedup(), weld(), prune(), meshopt({ encoder: MeshoptEncoder, level: 'high' }));
+await io.write('public/models/mazaalai-complex.glb', doc);
+const stats = await fs.stat('public/models/mazaalai-complex.glb');
+console.log(`Compressed model: ${(stats.size / 1024).toFixed(0)} KB`);
